@@ -1,0 +1,10 @@
+streamlit
+requests
+pandas
+matplotlib
+pgeocode
+countrystatecity-countries
+pillow
+python-docx
+deep-translator
+openpyxl
