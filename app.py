@@ -556,10 +556,22 @@ def traducir(texto, destino="es"):
     except: return texto
 
 def cargar():
+    datos = {"serpapi": "", "imgbb": "", "brave": "", "mi_nombre": "", "mi_cel": ""}
+    try:
+        for k in datos:
+            if k in st.secrets:
+                datos[k] = str(st.secrets[k])
+    except Exception:
+        pass
     if os.path.exists(CFG):
-        try: return json.load(open(CFG, "r", encoding="utf-8"))
-        except: pass
-    return {"serpapi": "", "imgbb": "", "brave": "", "mi_nombre": "", "mi_cel": ""}
+        try:
+            loc = json.load(open(CFG, "r", encoding="utf-8"))
+            for k in datos:
+                if loc.get(k):
+                    datos[k] = loc[k]
+        except Exception:
+            pass
+    return datos
 
 def saldo(k):
     try:
