@@ -556,7 +556,7 @@ def traducir(texto, destino="es"):
     except: return texto
 
 def cargar():
-    datos = {"serpapi": "", "imgbb": "", "brave": "", "mi_nombre": "", "mi_cel": ""}
+    datos = {"serpapi": "", "imgbb": "", "brave": "", "mi_nombre": "", "mi_cel": "", "pass_config": ""}
     try:
         for k in datos:
             if k in st.secrets:
@@ -598,20 +598,37 @@ st.session_state["idioma_sel"] = nom_ui_top
 with st.sidebar:
     if os.path.exists(LOGO):
         st.image(LOGO, use_container_width=True)
-    st.markdown("### ⚙️ Configuración y Llaves")
-    s_key = st.text_input("🔑 Llave SerpApi", value=cfg.get("serpapi", ""), type="password")
-    i_key = st.text_input("🖼️ Llave ImgBB (Fotos)", value=cfg.get("imgbb", ""), type="password")
-    b_key = st.text_input("🦁 Llave Brave Search (Opcional)", value=cfg.get("brave", ""), type="password")
-    mi_nom = st.text_input("👤 Tu Nombre / Firma", value=cfg.get("mi_nombre", ""))
-    mi_cel = st.text_input("📱 Tu Teléfono / Celular", value=cfg.get("mi_cel", ""))
-    logo_up = st.file_uploader("🏢 Subir / Cambiar Logo", type=["png", "jpg", "jpeg"])
-    if logo_up:
-        with open(LOGO, "wb") as f_l:
-            f_l.write(logo_up.getvalue())
-        st.success("✅ Logo actualizado")
-    if st.button("💾 Guardar Configuración", use_container_width=True):
-        json.dump({"serpapi": s_key, "imgbb": i_key, "brave": b_key, "mi_nombre": mi_nom, "mi_cel": mi_cel}, open(CFG, "w", encoding="utf-8"), indent=2)
-        st.success("✅ Configuración guardada")
+    s_key = cfg.get("serpapi", "")
+    i_key = cfg.get("imgbb", "")
+    b_key = cfg.get("brave", "")
+    mi_nom = cfg.get("mi_nombre", "")
+    mi_cel = cfg.get("mi_cel", "")
+    clave_maestra = cfg.get("pass_config", "")
+
+    with st.expander("🔒 Configuración y Llaves (Protegido)", expanded=False):
+        desbloqueado = True
+        if clave_maestra:
+            pwd_ingresada = st.text_input("🔑 Contraseña de acceso:", type="password", key="pwd_cfg_lock")
+            desbloqueado = (pwd_ingresada == clave_maestra)
+            if pwd_ingresada and not desbloqueado:
+                st.error("❌ Contraseña incorrecta")
+        if desbloqueado:
+            s_key = st.text_input("🔑 Llave SerpApi", value=s_key, type="password")
+            i_key = st.text_input("🖼️ Llave ImgBB (Fotos)", value=i_key, type="password")
+            b_key = st.text_input("🦁 Llave Brave Search (Opcional)", value=b_key, type="password")
+            mi_nom = st.text_input("👤 Tu Nombre / Firma", value=mi_nom)
+            mi_cel = st.text_input("📱 Tu Teléfono / Celular", value=mi_cel)
+            logo_up = st.file_uploader("🏢 Subir / Cambiar Logo", type=["png", "jpg", "jpeg"])
+            if logo_up:
+                with open(LOGO, "wb") as f_l:
+                    f_l.write(logo_up.getvalue())
+                st.success("✅ Logo actualizado")
+            if st.button("💾 Guardar Configuración", use_container_width=True):
+                json.dump({"serpapi": s_key, "imgbb": i_key, "brave": b_key, "mi_nombre": mi_nom, "mi_cel": mi_cel, "pass_config": clave_maestra}, open(CFG, "w", encoding="utf-8"), indent=2)
+                st.success("✅ Configuración guardada")
+        else:
+            st.info("🔐 Ingresa tu contraseña arriba para ver o editar tus llaves.")
+
     if s_key:
         info_s = saldo(s_key)
         if info_s:
